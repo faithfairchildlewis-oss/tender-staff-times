@@ -5,3 +5,4 @@
 - [x] Add Mac October 22 Room F 7 AM–4 PM; move Leola to M.O.D. without changing hours; verify Thursday assignments and grid.
 - [x] Update October 22 lunches and relief coverage; leave Sam/Mac lunch times TBD; verify breaks, hours, and Thursday grid.
 - [x] Remove Marbie from all schedules, staff records, and bundled roster; verify no remaining references.
+- [x] Add Faith as M.O.D. Wednesday, December 2, 2026, 7 AM–5:30 PM, and verify the grid.
