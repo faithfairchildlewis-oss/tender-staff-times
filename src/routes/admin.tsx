@@ -28,6 +28,7 @@ import { ShiftGrid } from "@/components/shift-grid";
 import { TimeOffView } from "@/components/time-off-view";
 import { TimesheetsView } from "@/components/timesheets-view";
 import { holidayForOffset } from "@/lib/holidays";
+import { paidHoursForStaff } from "@/lib/payroll";
 
 export const Route = createFileRoute("/admin")({
   ssr: false,
@@ -48,11 +49,13 @@ export const Route = createFileRoute("/admin")({
   },
   head: () => ({
     meta: [
-      { title: "Admin — Edit Schedules" },
+      { title: "Admin Schedules & Payroll — Tender Years of Deale" },
       { name: "description", content: "Director-only console to edit weekly staff schedules, room assignments, and payroll rates." },
       { name: "robots", content: "noindex,nofollow" },
-      { property: "og:title", content: "Admin — Edit Schedules" },
+      { property: "og:title", content: "Admin Schedules & Payroll — Tender Years of Deale" },
       { property: "og:description", content: "Director-only console to edit weekly staff schedules, room assignments, and payroll rates." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
       { property: "og:url", content: "/admin" },
     ],
     links: [{ rel: "canonical", href: "/admin" }],
@@ -1426,10 +1429,12 @@ function PayrollView({
       total += hrs;
     }
     const rate = rates?.[name] ?? defaultRates?.[name] ?? 0;
-    return { name, perDay, total, rate, pay: total * rate };
+    const paidHours = paidHoursForStaff(name, total);
+    return { name, perDay, total, paidHours, rate, pay: paidHours * rate };
   });
 
   const totalHours = rows.reduce((a, r) => a + r.total, 0);
+  const totalPaidHours = rows.reduce((a, r) => a + r.paidHours, 0);
   const totalPay = rows.reduce((a, r) => a + r.pay, 0);
 
   return (
@@ -1487,7 +1492,8 @@ function PayrollView({
               {DAY_NAMES.map((d) => (
                 <th key={d} className="text-center p-2 border border-border">{d.slice(0, 3)}</th>
               ))}
-              <th className="text-right p-2 border border-border">Hours</th>
+              <th className="text-right p-2 border border-border">Scheduled Hours</th>
+              <th className="text-right p-2 border border-border">Paid Hours</th>
               <th className="text-right p-2 border border-border">Rate</th>
               <th className="text-right p-2 border border-border">Pay</th>
               <th className="p-2 border border-border" />
@@ -1503,6 +1509,7 @@ function PayrollView({
                   </td>
                 ))}
                 <td className="p-2 border border-border text-right font-semibold">{r.total}</td>
+                <td className="p-2 border border-border text-right font-semibold">{r.paidHours}</td>
                 <td className="p-2 border border-border text-right">
                   <div className="inline-flex items-center gap-1">
                     <span className="text-muted-foreground">$</span>
@@ -1510,6 +1517,7 @@ function PayrollView({
                       type="number"
                       min="0"
                       step="0.01"
+                      key={`${selected.id}:${r.name}:${r.rate}`}
                       defaultValue={r.rate.toFixed(2)}
                       disabled={busy}
                       onBlur={(e) => {
@@ -1538,6 +1546,7 @@ function PayrollView({
             <tr className="bg-secondary font-semibold">
               <td className="p-2 border border-border" colSpan={1 + DAY_NAMES.length}>Total</td>
               <td className="p-2 border border-border text-right">{totalHours}</td>
+              <td className="p-2 border border-border text-right">{totalPaidHours}</td>
               <td className="p-2 border border-border" />
               <td className="p-2 border border-border text-right">${totalPay.toFixed(2)}</td>
               <td className="p-2 border border-border" />
