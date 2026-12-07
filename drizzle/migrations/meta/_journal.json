@@ -29,6 +29,13 @@
       "when": 1794763408311,
       "tag": "0003_restrict_enrollment_rooms_read",
       "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1796677804561,
+      "tag": "0004_hide_vinnie_from_home_staff_names",
+      "breakpoints": true
     }
   ]
 }

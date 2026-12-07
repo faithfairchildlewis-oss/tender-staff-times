@@ -41,6 +41,7 @@ export type Database = {
           updated_at: string
           weekly_rate_override: number | null
         }
+        ComputedFields: never
         Insert: {
           address?: string | null
           alternate_weeks?: boolean
@@ -106,6 +107,7 @@ export type Database = {
           notes: string | null
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           capacity: number
           classroom: string
@@ -143,6 +145,7 @@ export type Database = {
           status: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           date_inquired?: string | null
@@ -180,6 +183,7 @@ export type Database = {
           reason: string | null
           submission_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           dismissed_by?: string | null
@@ -203,6 +207,7 @@ export type Database = {
           staff_name: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -232,7 +237,7 @@ export type Database = {
       schedules: {
         Row: {
           created_at: string
-          data: Json
+          data: NonNullable<Json>
           id: string
           is_current: boolean
           is_live: boolean
@@ -240,9 +245,10 @@ export type Database = {
           updated_at: string
           week_label: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
-          data: Json
+          data: NonNullable<Json>
           id?: string
           is_current?: boolean
           is_live?: boolean
@@ -252,7 +258,7 @@ export type Database = {
         }
         Update: {
           created_at?: string
-          data?: Json
+          data?: NonNullable<Json>
           id?: string
           is_current?: boolean
           is_live?: boolean
@@ -268,6 +274,7 @@ export type Database = {
           staff_name: string
           updated_at: string | null
         }
+        ComputedFields: never
         Insert: {
           rate?: number
           staff_name: string
@@ -286,6 +293,7 @@ export type Database = {
           staff_name: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           pin_hash: string
           staff_name: string
@@ -306,6 +314,7 @@ export type Database = {
           id: string
           staff_name: string
         }
+        ComputedFields: never
         Insert: {
           clock_in: string
           clock_out?: string | null
@@ -336,6 +345,7 @@ export type Database = {
           staff_name: string
           status: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string | null
           date_from?: string | null
@@ -371,6 +381,7 @@ export type Database = {
           role: Database["public"]["Enums"]["app_role"]
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -390,7 +401,7 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
-      all_staff_names: { Args: never; Returns: string[] }
+      all_staff_names: { Args: Record<PropertyKey, never>; Returns: string[] }
       has_role: {
         Args: {
           _role: Database["public"]["Enums"]["app_role"]
@@ -398,7 +409,7 @@ export type Database = {
         }
         Returns: boolean
       }
-      is_admin: { Args: never; Returns: boolean }
+      is_admin: { Args: Record<PropertyKey, never>; Returns: boolean }
       set_staff_pin: {
         Args: { _pin: string; _staff_name: string }
         Returns: boolean

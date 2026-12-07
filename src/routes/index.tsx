@@ -1,6 +1,6 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { BookOpen, MessageSquare } from "lucide-react";
-import { staffNames } from "@/data/schedule";
+import { staffNames, visibleHomeStaffNames } from "@/data/schedule";
 import { useAllStaffNames, useCurrentSchedule } from "@/hooks/use-schedule";
 import { getDailyContent } from "@/data/daily-content";
 import { useState } from "react";
@@ -51,7 +51,7 @@ function Index() {
     ...(schedule ? staffNames(schedule) : []),
     ...(allNames ?? []),
   ]);
-  const names = Array.from(merged).sort();
+  const names = visibleHomeStaffNames(merged);
 
   const now = new Date();
   const dayOfMonth = now.getDate();

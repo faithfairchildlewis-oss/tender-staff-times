@@ -43,6 +43,17 @@ export function staffNames(s: ScheduleData): string[] {
   return Object.keys(s.staff);
 }
 
+/** Former staff kept off the home page "Select your name" list. The database
+ *  function all_staff_names() excludes the same names; this covers names that
+ *  reach the home page from the current schedule itself. */
+export const HIDDEN_HOME_STAFF_NAMES = ["Darcy", "Vinnie"] as const;
+
+/** Home-page name list: de-duplicated, hidden names removed, sorted A to Z. */
+export function visibleHomeStaffNames(names: Iterable<string>): string[] {
+  const hidden = new Set<string>(HIDDEN_HOME_STAFF_NAMES);
+  return Array.from(new Set(names)).filter((n) => !hidden.has(n)).sort();
+}
+
 /** Coerces a staff entry that may be missing or malformed (e.g. { hours: 10.5 }
  *  or lunch: "") into a well-formed StaffInfo so pages never crash reading
  *  lunch.type / daily_breaks. Missing or non-object lunch becomes
