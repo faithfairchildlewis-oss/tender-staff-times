@@ -17,6 +17,8 @@ export const Route = createFileRoute("/staff/$name")({
       { name: "description", content: `Weekly shift schedule and lunch times for ${params.name} at Tender Years of Deale.` },
       { property: "og:title", content: `Hi, ${params.name} — Tender Years of Deale` },
       { property: "og:description", content: `Weekly shift schedule and lunch times for ${params.name} at Tender Years of Deale.` },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
       { property: "og:url", content: `/staff/${params.name}` },
     ],
     links: [{ rel: "canonical", href: `/staff/${params.name}` }],
@@ -154,7 +156,7 @@ function StaffPage() {
               (sum, sched) =>
                 sum +
                 sched.days.reduce(
-                  (n, d) => n + blocksForDay(sched, name, d.day).length,
+                  (n, d) => n + blocksForDay(sched, name, d.day).length + (sched.staff[name]?.pending_days?.includes(d.day) ? 1 : 0),
                   0,
                 ),
               0,
@@ -196,6 +198,7 @@ function StaffPage() {
                       const blocks = blocksForDay(sched, name, d.day);
                       const hrs = dayHours(sched, name, d.day);
                       const off = blocks.length === 0;
+                      const pending = off && sInfo.pending_days?.includes(d.day);
                       const brk = sInfo.daily_breaks?.[d.day];
                       const closedReason = holidayForOffset(sched.start_date, dayIdx);
                       return (
@@ -219,10 +222,10 @@ function StaffPage() {
                     </span>
                   ) : off && (
                     <span
-                      aria-label="Not scheduled"
+                      aria-label={pending ? "Shift time TBD" : "Not scheduled"}
                       className="bg-muted text-muted-foreground text-xs font-bold px-3 py-1 rounded-full"
                     >
-                      OFF
+                      {pending ? "TIME TBD" : "OFF"}
                     </span>
                   )}
                 </div>

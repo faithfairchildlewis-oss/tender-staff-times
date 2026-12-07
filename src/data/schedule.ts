@@ -22,6 +22,7 @@ export type StaffInfo = {
   hours: number;
   lunch: { type: "fixed" | "varies"; time?: string };
   daily_breaks: Record<string, { type: string; duration: string; time: string } | null>;
+  pending_days?: string[];
 };
 
 export type ScheduleData = {
@@ -58,6 +59,9 @@ export function normalizeStaffInfo(raw: unknown): StaffInfo {
     hours: typeof r.hours === "number" ? r.hours : 0,
     lunch,
     daily_breaks: r.daily_breaks && typeof r.daily_breaks === "object" ? r.daily_breaks : {},
+    ...(Array.isArray(r.pending_days)
+      ? { pending_days: r.pending_days.filter((day) => typeof day === "string" && DAYS.some((valid) => valid === day)) }
+      : {}),
   };
 }
 

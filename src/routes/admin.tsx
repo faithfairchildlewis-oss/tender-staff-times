@@ -1195,7 +1195,7 @@ function WeekEditor({
             </div>
           )}
           {blocks.length === 0 && (
-            <p className="text-sm text-muted-foreground">Off this day.</p>
+            <p className="text-sm text-muted-foreground">{info?.pending_days?.includes(day) ? "Shift time TBD." : "Off this day."}</p>
           )}
           {blocks.map((b, i) => (
             <div key={i} className="bg-secondary rounded-xl p-3 space-y-2">
