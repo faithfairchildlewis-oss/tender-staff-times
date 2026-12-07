@@ -61,14 +61,14 @@ export function normalizeStaffInfo(raw: unknown): StaffInfo {
   };
 }
 
-/** Compress consecutive 30-min blocks into time ranges with rooms. */
+/** Compress consecutive slot entries into time ranges with rooms. */
 export function blocksForDay(s: ScheduleData, name: string, day: string) {
   const slots = s.staff_daily?.[name]?.[day] ?? [];
   if (slots.length === 0) return [] as { start: string; end: string; rooms: string[] }[];
   const out: { start: string; end: string; rooms: string[] }[] = [];
   let cur: { start: string; end: string; rooms: string[] } | null = null;
   for (const s of slots) {
-    const end = addHalfHour(s.time);
+    const end = staffSlotEnd(s.time);
     const sameRooms = cur && arrEq(cur.rooms, s.rooms) && cur.end === s.time;
     if (sameRooms && cur) {
       cur.end = end;
@@ -106,12 +106,16 @@ function fmtTime(mins: number): string {
   return `${h}:${m.toString().padStart(2, "0")} ${ap}`;
 }
 
-function addHalfHour(t: string): string {
-  return fmtTime(parseTime(t) + 30);
+/** Off-grid arrivals work only the remainder of the current half-hour. */
+export function staffSlotEnd(t: string): string {
+  return fmtTime((Math.floor(parseTime(t) / 30) + 1) * 30);
 }
 
 export function dayHours(s: ScheduleData, name: string, day: string): number {
-  return (s.staff_daily?.[name]?.[day]?.length ?? 0) * 0.5;
+  return (s.staff_daily?.[name]?.[day] ?? []).reduce(
+    (hours, block) => hours + (parseTime(staffSlotEnd(block.time)) - parseTime(block.time)) / 60,
+    0,
+  );
 }
 
 export function weeklyHours(s: ScheduleData, name: string): number {

@@ -15,7 +15,7 @@ import {
   deriveDays,
   expandBlocks,
 } from "@/lib/schedule-derive";
-import { blocksForDay, normalizeStaffInfo } from "@/data/schedule";
+import { blocksForDay, dayHours, normalizeStaffInfo } from "@/data/schedule";
 import { formatMDY, formatWeekRange, mmddFor, monthDayFor, parseMDYToIso } from "@/lib/format-date";
 import {
   Select,
@@ -921,7 +921,7 @@ function WeekEditor({
     for (const name of Object.keys(staff)) {
       let h = 0;
       for (const d of DAY_NAMES) {
-        h += (data.staff_daily?.[name]?.[d]?.length ?? 0) * 0.5;
+        h += dayHours(data, name, d);
       }
       staff[name] = { ...staff[name], hours: h };
     }
@@ -1254,7 +1254,8 @@ function TimeSelect({
   onChange: (v: string) => void;
   includeEnd?: boolean;
 }) {
-  const opts = includeEnd ? DEFAULT_TIMES.slice(1) : DEFAULT_TIMES.slice(0, -1);
+  const baseOpts = includeEnd ? DEFAULT_TIMES.slice(1) : DEFAULT_TIMES.slice(0, -1);
+  const opts = baseOpts.includes(value) ? baseOpts : [...baseOpts, value];
   return (
     <select
       value={value}
@@ -1424,7 +1425,7 @@ function PayrollView({
     const perDay: Record<string, number> = {};
     let total = 0;
     for (const d of DAY_NAMES) {
-      const hrs = (data.staff_daily?.[name]?.[d]?.length ?? 0) * 0.5;
+      const hrs = dayHours(data, name, d);
       perDay[d] = hrs;
       total += hrs;
     }

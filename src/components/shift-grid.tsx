@@ -3,7 +3,7 @@ import { GripVertical, Check, Coffee, X, Loader2, AlertCircle, PartyPopper } fro
 import { supabase } from "@/integrations/supabase/client";
 import { useQueryClient } from "@tanstack/react-query";
 import type { ScheduleRow } from "@/hooks/use-schedule";
-import type { ScheduleData } from "@/data/schedule";
+import { dayHours, type ScheduleData } from "@/data/schedule";
 import {
   DAY_NAMES,
   DEFAULT_ROOMS,
@@ -217,7 +217,7 @@ export function ShiftGrid({ row }: { row: ScheduleRow }) {
     for (const name of Object.keys(staff)) {
       let h = 0;
       for (const d of DAY_NAMES) {
-        h += (snapshot.staff_daily?.[name]?.[d]?.length ?? 0) * 0.5;
+        h += dayHours(snapshot, name, d);
       }
       staff[name] = { ...staff[name], hours: h };
     }

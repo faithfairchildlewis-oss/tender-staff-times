@@ -6,3 +6,4 @@
 - [x] Update October 22 lunches and relief coverage; leave Sam/Mac lunch times TBD; verify breaks, hours, and Thursday grid.
 - [x] Remove Marbie from all schedules, staff records, and bundled roster; verify no remaining references.
 - [x] Add Faith as M.O.D. Wednesday, December 2, 2026, 7 AM–5:30 PM, and verify the grid.
+- [x] Add Gianna in SAC December 7–11, 2:45–5:30 PM, preserving exact times and hours.

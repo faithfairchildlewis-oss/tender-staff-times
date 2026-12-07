@@ -1,4 +1,4 @@
-import type { ScheduleData, Day, Slot } from "@/data/schedule";
+import { staffSlotEnd, type ScheduleData, type Day, type Slot } from "@/data/schedule";
 
 /** Standard 30-min slot grid the center operates on. */
 export const DEFAULT_TIMES: string[] = [
@@ -190,7 +190,11 @@ export function deriveDays(s: ScheduleData, startDate?: string | null): Day[] {
   const rooms = canonicalRooms(s.rooms);
   return s.days.map((d, di) => {
     const dayDate = startDate ? dayIso(startDate, di) : null;
-    const times = d.slots?.length ? d.slots.map((sl) => sl.time) : DEFAULT_TIMES;
+    const baseTimes = d.slots?.length ? d.slots.map((sl) => sl.time) : DEFAULT_TIMES;
+    const arrivalTimes = Object.values(s.staff_daily ?? {}).flatMap((byDay) =>
+      (byDay[d.day] ?? []).map((block) => block.time),
+    );
+    const times = [...new Set([...baseTimes, ...arrivalTimes])].sort((a, b) => parseTime(a) - parseTime(b));
     const slots: Slot[] = times.map((time) => {
       const assignments: Record<string, string[] | null> = {};
       const minimums: Record<string, number> = {};
@@ -205,7 +209,7 @@ export function deriveDays(s: ScheduleData, startDate?: string | null): Day[] {
         const staffed: string[] = [];
         for (const [name, byDay] of Object.entries(s.staff_daily ?? {})) {
           const blocks = byDay?.[d.day] ?? [];
-          if (blocks.some((b) => b.time === time && b.rooms.includes(r))) {
+          if (blocks.some((b) => parseTime(b.time) <= parseTime(time) && parseTime(time) < parseTime(staffSlotEnd(b.time)) && b.rooms.includes(r))) {
             staffed.push(name);
           }
         }
@@ -218,15 +222,15 @@ export function deriveDays(s: ScheduleData, startDate?: string | null): Day[] {
   });
 }
 
-/** Convert a list of compressed blocks back into 30-min slot entries. */
+/** Expand shifts into half-hour entries, retaining exact off-grid arrivals. */
 export function expandBlocks(blocks: { start: string; end: string; rooms: string[] }[]): { time: string; rooms: string[] }[] {
   const out: { time: string; rooms: string[] }[] = [];
   for (const b of blocks) {
-    const si = DEFAULT_TIMES.indexOf(b.start);
-    const ei = DEFAULT_TIMES.indexOf(b.end);
-    if (si < 0 || ei < 0 || ei <= si) continue;
-    for (let i = si; i < ei; i++) {
-      out.push({ time: DEFAULT_TIMES[i], rooms: [...b.rooms] });
+    const start = parseTime(b.start);
+    const end = parseTime(b.end);
+    if (start < 7 * 60 || end > 17 * 60 + 30 || end <= start || !DEFAULT_TIMES.includes(b.end)) continue;
+    for (let time = b.start; parseTime(time) < end; time = staffSlotEnd(time)) {
+      out.push({ time, rooms: [...b.rooms] });
     }
   }
   return out;
