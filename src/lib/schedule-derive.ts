@@ -32,6 +32,8 @@ export const SAC_ALL_DAY_DATES = new Set<string>([
   "2026-11-02", "2026-11-03",
   // Mon–Wed Nov 23–25, 2026: SAC open all day
   "2026-11-23", "2026-11-24", "2026-11-25",
+  // Mon-Wed Dec 28-30, 2026: SAC open all day
+  "2026-12-28", "2026-12-29", "2026-12-30",
 ]);
 
 /** Dates (ISO YYYY-MM-DD) when SAC closes early, as minutes past midnight —
