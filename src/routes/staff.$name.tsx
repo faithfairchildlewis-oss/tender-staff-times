@@ -1,5 +1,5 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { CalendarDays, CalendarHeart, MessageSquare, Utensils, PartyPopper } from "lucide-react";
+import { CalendarDays, MessageSquare, Utensils, PartyPopper } from "lucide-react";
 
 import { blocksForDay, dayHours, normalizeStaffInfo, weeklyHours } from "@/data/schedule";
 import { useCurrentSchedule, useLiveSchedules, useStaffHoursInRange } from "@/hooks/use-schedule";
@@ -9,6 +9,7 @@ import { holidayForOffset } from "@/lib/holidays";
 import { buildDayItems } from "@/lib/day-items";
 import { getDailyContent } from "@/data/daily-content";
 import { ClockInCard } from "@/components/clock-in-card";
+import { StaffWeekNote } from "@/components/staff-week-note";
 
 export const Route = createFileRoute("/staff/$name")({
   head: ({ params }) => ({
@@ -51,15 +52,7 @@ function StaffPage() {
     info ??
     (liveSchedules ?? [])
       .map((s) => (s.staff?.[name] != null ? normalizeStaffInfo(s.staff?.[name]) : null))
-      .find(Boolean);
-  if (!infoFromLive) {
-    return (
-      <div className="min-h-dvh bg-background p-6">
-        <p className="text-foreground">No schedule found for {name}.</p>
-        <Link to="/" className="text-primary underline mt-3 inline-block">Back to names</Link>
-      </div>
-    );
-  }
+      .find(Boolean) ?? normalizeStaffInfo(null);
   const hours = weeklyHours(schedule, name);
 
   const { encouragement } = getDailyContent(new Date().getDate());
@@ -152,31 +145,6 @@ function StaffPage() {
                   )
                 : [schedule];
             const showDividers = !!(liveSchedules && liveSchedules.length > 0);
-            const totalShifts = weeks.reduce(
-              (sum, sched) =>
-                sum +
-                sched.days.reduce(
-                  (n, d) => n + blocksForDay(sched, name, d.day).length + (sched.staff[name]?.pending_days?.includes(d.day) ? 1 : 0),
-                  0,
-                ),
-              0,
-            );
-            if (totalShifts === 0) {
-              return (
-                <div className="bg-card rounded-2xl shadow-sm px-6 py-10 text-center">
-                  <div className="mx-auto w-16 h-16 rounded-full bg-lilac/60 flex items-center justify-center mb-4">
-                    <CalendarHeart className="w-8 h-8 text-primary" aria-hidden="true" />
-                  </div>
-                  <div className="text-lg font-bold text-foreground">
-                    No Hours Scheduled Yet
-                  </div>
-                  <p className="text-sm text-muted-foreground mt-2">
-                    Nothing on the calendar for now — check back soon, or ask
-                    your director about upcoming shifts.
-                  </p>
-                </div>
-              );
-            }
             return weeks.map((sched) => {
               const weekLabel = sched.start_date
                 ? formatWeekRange(sched.start_date)
@@ -193,6 +161,7 @@ function StaffPage() {
                       <hr className="flex-1 border-border" />
                     </div>
                   )}
+                  <StaffWeekNote schedule={sched} name={name} />
                   <div className="space-y-3 mb-6">
                     {sched.days.map((d, dayIdx) => {
                       const blocks = blocksForDay(sched, name, d.day);
