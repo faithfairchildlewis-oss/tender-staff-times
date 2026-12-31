@@ -10,6 +10,7 @@ import { buildDayItems } from "@/lib/day-items";
 import { getDailyContent } from "@/data/daily-content";
 import { ClockInCard } from "@/components/clock-in-card";
 import { StaffWeekNote } from "@/components/staff-week-note";
+import { visibleStaffWeeks } from "@/lib/staff-visible-weeks";
 
 export const Route = createFileRoute("/staff/$name")({
   head: ({ params }) => ({
@@ -138,13 +139,8 @@ function StaffPage() {
 
         <div>
           {(() => {
-            const weeks =
-              liveSchedules && liveSchedules.length > 0
-                ? liveSchedules.slice().sort((a, b) =>
-                    (a.start_date ?? "").localeCompare(b.start_date ?? ""),
-                  )
-                : [schedule];
-            const showDividers = !!(liveSchedules && liveSchedules.length > 0);
+            const weeks = visibleStaffWeeks(liveSchedules ?? [], today);
+            const showDividers = weeks.length > 0;
             return weeks.map((sched) => {
               const weekLabel = sched.start_date
                 ? formatWeekRange(sched.start_date)
