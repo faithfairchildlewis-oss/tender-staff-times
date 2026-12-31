@@ -1,5 +1,5 @@
-import { CalendarHeart } from "lucide-react";
 import { type ScheduleData } from "@/data/schedule";
+import illustration from "./staff-sun-calendar.asset.json";
 
 export function hasScheduledDays(schedule: ScheduleData, name: string): boolean {
   return schedule.days.some((day) =>
@@ -12,9 +12,13 @@ export function StaffWeekNote({ schedule, name }: { schedule: ScheduleData; name
   if (hasScheduledDays(schedule, name)) return null;
   return (
     <div className="bg-card rounded-2xl shadow-sm px-6 py-10 text-center mb-3">
-      <div className="mx-auto w-16 h-16 rounded-full bg-lilac/60 flex items-center justify-center mb-4">
-        <CalendarHeart className="w-8 h-8 text-primary" aria-hidden="true" />
-      </div>
+      <img
+        src={illustration.url}
+        alt=""
+        width={96}
+        height={96}
+        className="mx-auto w-24 h-24 object-contain mb-4"
+      />
       <div className="text-lg font-bold text-foreground">No Hours Scheduled Yet</div>
       <p className="text-sm text-muted-foreground mt-2">
         You're not on the schedule this week, but please reach out to Michelle if you are available.
